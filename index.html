@@ -421,6 +421,7 @@ function extractInv(rows) {
 
   const items = [];
   let 총중량 = '';
+  let lastUnit = '';   // 원본은 단위(PCS)를 첫 행에만 기재 → 아래 행으로 이어 채움
   for (let i = hr + 1; i < rows.length; i++) {
     const row = rows[i] || [];
     if (총중량 === '' && cGW >= 0) {
@@ -432,10 +433,12 @@ function extractInv(rows) {
     if (/^total/i.test(desc)) break;
     if (/^(pcs|ctns?|usd|cny|krw|kgs?|cbm|ct)$/i.test(desc)) continue;
     const [규격1, 규격2, 규격3] = wrap29(desc);
+    let 단위 = cUnit >= 0 ? String(row[cUnit] == null ? '' : row[cUnit]).trim() : '';
+    if (단위) lastUnit = 단위; else 단위 = lastUnit;   // 빈칸이면 위쪽 단위 승계
     items.push({
       규격1, 규격2, 규격3,
       수량: cQty   >= 0 ? cleanNum(row[cQty])  : '',
-      단위: cUnit  >= 0 ? String(row[cUnit] == null ? '' : row[cUnit]).trim() : '',
+      단위,
       단가: cPrice >= 0 ? cleanNum(row[cPrice]) : '',
       총액: cAmt   >= 0 ? cleanNum(row[cAmt])   : '',
       세번: cHs    >= 0 ? formatHs(row[cHs])     : '',
